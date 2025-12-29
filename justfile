@@ -1,0 +1,28 @@
+venv_bin := ".venv/bin"
+
+# list available recipes
+default:
+    @just --list
+
+# create venv and install dependencies
+init:
+    python3 -m venv .venv
+    {{venv_bin}}/pip install -e '.[dev]'
+
+# autoformat code
+format:
+    {{venv_bin}}/ruff format .
+    {{venv_bin}}/ruff check --fix .
+
+# run static type checking
+typecheck:
+    {{venv_bin}}/ty sp5n
+
+# run unit tests
+test:
+    {{venv_bin}}/pytest -vv -s
+
+# remove venv dir and other build artifacts
+clean:
+    @rm -rf .venv
+    @rm -rf sp5n.egg-info
