@@ -16,11 +16,16 @@ format:
 
 # run static type checking
 typecheck:
-    {{venv_bin}}/ty sp5n
+    {{venv_bin}}/ty check .
 
 # run unit tests
 test:
     {{venv_bin}}/pytest -vv -s
+
+# run all validation checks
+validate: && typecheck test
+    {{venv_bin}}/ruff format --check .
+    {{venv_bin}}/ruff check .
 
 # remove venv dir and other build artifacts
 clean:
