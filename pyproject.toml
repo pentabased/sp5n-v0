@@ -23,9 +23,6 @@ packages = ["sp5n"]
 unused-ignore-comment = "warn"
 possibly-missing-import = "error"
 
-[tool.ty.environment]
-root = ["./sp5n"]
-
 [tool.ruff]
 line-length = 80
 target-version = "py313"
