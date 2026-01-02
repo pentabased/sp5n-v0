@@ -16,7 +16,7 @@ format:
 
 # run static type checking
 typecheck:
-    {{venv_bin}}/ty check .
+    {{venv_bin}}/ty check sp5n
 
 # run unit tests
 test:
@@ -31,3 +31,7 @@ validate: && typecheck test
 clean:
     @rm -rf .venv
     @rm -rf sp5n.egg-info
+    @rm -rf .pytest_cache
+    @rm -rf .ruff_cache
+    @rm -rf sp5n/__pycache__
+    @rm -rf tests/__pycache__

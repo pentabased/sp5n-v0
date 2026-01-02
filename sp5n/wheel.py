@@ -94,7 +94,8 @@ class BendKind(StrEnum):
     BLOOM = "8"  # no chord key
 
 
-key_petal_map: Final[dict[Key, Petal]] = {
+# maps glyph input keys to petals
+glyph_key_map: Final[dict[Key, Petal]] = {
     "qQ": "Q",
     "wW": "w",
     "eE": "e",
@@ -129,7 +130,8 @@ key_petal_map: Final[dict[Key, Petal]] = {
     "/?": "?",
 }
 
-key_chord_map: Final[dict[Key, BendKind]] = {
+# maps chord input keys to kinds of bends
+chord_key_map: Final[dict[Key, BendKind]] = {
     "enter": BendKind.CANT,
     "space": BendKind.LOOP,
     "left-shift": BendKind.YANK,
@@ -182,9 +184,21 @@ class EventKind(Enum):
     kinds of key input events
     """
 
-    RELEASE = -1
-    HOLD = 0
-    PRESS = 1
+    RELEASED = -1
+    HELD = 0
+    PRESSED = 1
+
+
+class CantKind(StrEnum):
+    """
+    kinds of cant actions that can be encoded in a bend
+    """
+
+    NOPE = "-"  # undo last input
+    THUMP = "#"  # no-op
+
+
+cant_glyphs: Final[set[Petal]] = {kind.value for kind in CantKind}
 
 
 class SwerveKind(StrEnum):
@@ -200,6 +214,9 @@ class SwerveKind(StrEnum):
     STRETCH = "e"  # expand needle forward
 
 
+swerve_glyphs: Final[set[Petal]] = {kind.value for kind in SwerveKind}
+
+
 class YankKind(StrEnum):
     """
     kinds of yank actions that can be encoded in a bend
@@ -212,6 +229,9 @@ class YankKind(StrEnum):
     BRACKET = "8"
 
 
+yank_glyphs: Final[set[Petal]] = {kind.value for kind in YankKind}
+
+
 class LoopKind(StrEnum):
     """
     kinds of loops (document nodes) that can be encoded in a bend
@@ -222,7 +242,10 @@ class LoopKind(StrEnum):
     FIT = "f"
     VERSE = "v"
     NEEM = "-"  # default
-    ZIP = "z"  # close open script
+    ZIP = "#"  # close open script
+
+
+loop_glyphs: Final[set[Petal]] = {kind.value for kind in LoopKind}
 
 
 @dataclass
@@ -235,6 +258,12 @@ class Bend:
     order: Petal
 
 
+class SpinError(RuntimeError):
+    """
+    error raised when spin is called with ambiguous inputs
+    """
+
+
 def spin(inputs: dict[Key, EventKind]) -> Bend | None:
     """
     try to spin a set of key input events into a bend in a thread
@@ -244,5 +273,71 @@ def spin(inputs: dict[Key, EventKind]) -> Bend | None:
     - multiple petal keys are active simultaneously
     - unexpected petal key modifying current chord key
     """
-    # TODO: implement spin logic
-    return None
+    chord: BendKind | None = None
+    chord_released: bool = False  # track if a chord key was released
+    glyph: Petal | None = None
+    glyph_released: bool = False  # track if a glyph key was released
+
+    # loop through inputs
+    for key, event in inputs.items():
+        # handle chord keys
+        if key in chord_key_map:
+            if chord is not None:
+                raise SpinError(
+                    f"chord keys '{chord}' and "
+                    f"'{chord_key_map[key]}' both active"
+                )
+            chord = chord_key_map[key]
+            if event == EventKind.RELEASED:
+                chord_released = True
+
+        # handle glyph keys
+        elif key in glyph_key_map:
+            if glyph is not None:
+                raise SpinError(
+                    f"glyph keys '{glyph}' and "
+                    f"'{glyph_key_map[key]}' both active"
+                )
+            glyph = glyph_key_map[key]
+            if event == EventKind.RELEASED:
+                glyph_released = True
+
+        else:
+            raise SpinError(f"unexpected key '{key}'")
+
+    # if no keys were released do not return a bend
+    if not chord_released and not glyph_released:
+        return None
+
+    # if there is no active chord key return a bloom or none
+    if chord is None:
+        if glyph is None:
+            return None
+        return Bend(BendKind.BLOOM, glyph)
+
+    # if the glyph is none set it to `-` before returning bend
+    if glyph is None:
+        glyph = "-"
+
+    # check if glyph is valid for active non-bloom bend kind
+    match chord:
+        case BendKind.CANT:
+            if glyph not in cant_glyphs:
+                raise SpinError(f"no cant for '{glyph}'")
+
+        case BendKind.SWERVE:
+            if glyph not in swerve_glyphs:
+                raise SpinError(f"no swerve for '{glyph}'")
+
+        case BendKind.YANK:
+            if glyph not in yank_glyphs:
+                raise SpinError(f"no yank for '{glyph}'")
+
+        case BendKind.LOOP:
+            if glyph not in loop_glyphs:
+                raise SpinError(f"no loop for '{glyph}'")
+
+        case _:
+            raise SpinError(f"unexpected bend kind '{chord}'")
+
+    return Bend(chord, glyph)
