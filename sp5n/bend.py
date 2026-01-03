@@ -93,6 +93,7 @@ class LoopKind(StrEnum):
     HEADER = "h"  # holds a single-neem title / header labeling parent loop
     SLUG = "c"  # holds a single-line slug describing parent loop
 
+
 loop_glyphs: Final[set[Petal]] = {kind.value for kind in LoopKind}
 
 

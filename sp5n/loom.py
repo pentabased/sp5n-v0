@@ -109,14 +109,14 @@ class Spinner:
     handle: Neem
 
 
-LT = TypeVar("LT", bound=Tag | Neem | Line | Shib | Spinner)
+LeafLoop = TypeVar("LeafLoop", bound=Tag | Neem | Line | Shib | Spinner)
 
 
 @dataclass
 class Weft:
     hash: Hash
     kind: WeftKind
-    loops: list[LT]
+    loops: list[LeafLoop]
 
 
 @dataclass
@@ -147,10 +147,28 @@ class Opus:
     cantos: list[Canto]
 
 
+type RootLoop = Opus | Canto | Fit | Verse | Line
+
+
 @dataclass
 class Tape:
     tag: Tag
     box: dict[Neem, Shib]
     check: list[Tag]
     at: list[Spinner]
-    root: Opus | Canto | Fit | Verse | Line
+    root: RootLoop
+
+
+class Loom:
+    """
+    weaves threads into tapes
+
+    - accepts thread connections from spinners
+    - collects bends in threads into skeins
+    - generates tapes from skeins
+    - provides views of loom including:
+        - streams : shows tapes matching current stream filter
+        - tape : shows current status of selected tape
+        - stack : shows candidate frames to weave into current tape
+        - spool : shows latest bends sent over thread from wheel
+    """

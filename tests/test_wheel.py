@@ -33,8 +33,8 @@ def test_spin_chord_and_glyph_release():
     spin should return a bend if a chord and glyph key are released
     """
     assert spin(
-        {"enter": EventKind.RELEASED, "zZ": EventKind.RELEASED}
-    ) == Bend(BendKind.CANT, "#")
+        {"enter": EventKind.RELEASED, "[{": EventKind.RELEASED}
+    ) == Bend(BendKind.CANT, "-")
 
 
 def test_spin_multiple_chords():
@@ -64,7 +64,7 @@ def test_spin_unexpected_key():
 @pytest.mark.parametrize(
     "chord_key,bend_kind,glyph_key,petal",
     [
-        ("enter", BendKind.CANT, "zZ", "#"),
+        ("enter", BendKind.CANT, "[{", "-"),
         ("right-shift", BendKind.SWERVE, "aA", "a"),
         ("left-shift", BendKind.YANK, "xX", "x"),
         ("space", BendKind.LOOP, "[{", "-"),
