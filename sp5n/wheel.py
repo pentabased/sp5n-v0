@@ -1,5 +1,5 @@
 """
-wheel module accepts character input and publishes to thread
+wheel module accepts character input and spins bends in thread to loom
 """
 
 from enum import Enum
