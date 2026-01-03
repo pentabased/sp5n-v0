@@ -237,12 +237,17 @@ class LoopKind(StrEnum):
     kinds of loops (document nodes) that can be encoded in a bend
     """
 
-    SCRIPT = "c"  # document root
+    TAPE = "t"  # document root
     CANTO = "k"
     FIT = "f"
     VERSE = "v"
+    LINE = "7"
     NEEM = "-"  # default
-    ZIP = "#"  # close open script
+
+    # meta loops that can be set on a tape
+    TAG = "#"  # unique 12-glyph identifier for a tape
+    CHECK = "Q"  # tag of tape this tape responds to
+    SHIB = "x"  # key-value pair where key and value are each a single neem
 
 
 loop_glyphs: Final[set[Petal]] = {kind.value for kind in LoopKind}

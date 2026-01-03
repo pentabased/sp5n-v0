@@ -67,7 +67,7 @@ def test_spin_unexpected_key():
         ("enter", BendKind.CANT, "zZ", "#"),
         ("right-shift", BendKind.SWERVE, "aA", "a"),
         ("left-shift", BendKind.YANK, "xX", "x"),
-        ("space", BendKind.LOOP, "cC", "c"),
+        ("space", BendKind.LOOP, "[{", "-"),
     ],
 )
 def test_spin_valid_bends(chord_key, bend_kind, glyph_key, petal):
@@ -84,7 +84,7 @@ def test_spin_valid_bends(chord_key, bend_kind, glyph_key, petal):
         ("enter", BendKind.CANT, "qQ", "no cant for 'Q'"),
         ("right-shift", BendKind.SWERVE, "jJ", "no swerve for 'j'"),
         ("left-shift", BendKind.YANK, "qQ", "no yank for 'Q'"),
-        ("space", BendKind.LOOP, "qQ", "no loop for 'Q'"),
+        ("space", BendKind.LOOP, "gG", "no loop for 'G'"),
     ],
 )
 def test_spin_invalid_bends(chord_key, bend_kind, glyph_key, expected_error):
