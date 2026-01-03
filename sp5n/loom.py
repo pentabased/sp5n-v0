@@ -40,6 +40,7 @@ class WarpKind(StrEnum):
     VERSE = "v"
     LINE = "7"
     CHECK = "Q"
+    AT = "a"
     BOX = "8"
     HEADER = "h"
     SLUG = "c"
@@ -48,17 +49,21 @@ class WarpKind(StrEnum):
 class WeftKind(StrEnum):
     """kinds of weft"""
 
-    # branch wefts
+    # root wefts hold the tag of a single branch warp
+    TAPE = "t"
+
+    # branch wefts hold tags to child warps
     OPUS = "0"
     CANTO = "k"
     FIT = "f"
 
-    # leaf wefts
+    # leaf wefts hold petal content directly
     VERSE = "v"
     LINE = "7"
     CHECK = "Q"
+    AT = "a"
     BOX = "8"
-    HEAD = "h"
+    HEADER = "h"
     SLUG = "c"
 
 
@@ -73,7 +78,6 @@ class Warp:
         - box: `8` warp tag of box of key-value shib tags
         - check: `Q` warp tag of check of tags of checked tapes
         - at: `a` warp tag of a list of spinners tape is addressed to
-        - root: `r` warp tag of root of tape
         - header: `h` warp tag of header
         - slug: `c` warp tag of slug
     """
@@ -113,3 +117,40 @@ class Weft:
     hash: Hash
     kind: WeftKind
     loops: list[LT]
+
+
+@dataclass
+class Verse:
+    header: Neem | None
+    slug: Line | None
+    Lines: list[Line]
+
+
+@dataclass
+class Fit:
+    header: Neem | None
+    slug: Line | None
+    verses: list[Verse]
+
+
+@dataclass
+class Canto:
+    header: Neem | None
+    slug: Line | None
+    fits: list[Fit]
+
+
+@dataclass
+class Opus:
+    header: Neem | None
+    slug: Line | None
+    cantos: list[Canto]
+
+
+@dataclass
+class Tape:
+    tag: Tag
+    box: dict[Neem, Shib]
+    check: list[Tag]
+    at: list[Spinner]
+    root: Opus | Canto | Fit | Verse | Line

@@ -27,7 +27,7 @@ class CantKind(StrEnum):
     """
 
     NOPE = "-"  # undo last input
-    THUMP = "#"  # no-op
+    THUMP = "2"  # no-op
 
 
 cant_glyphs: Final[set[Petal]] = {kind.value for kind in CantKind}
@@ -69,27 +69,29 @@ class LoopKind(StrEnum):
     kinds of loops (document nodes) that can be encoded in a bend
     """
 
+    # warp loops
     TAPE = "t"  # document root
     OPUS = "0"
     CANTO = "k"
     FIT = "f"
     VERSE = "v"
+
+    # weft loops
     LINE = "7"
+    SHIB = "x"  # key-value pair where key and value are each a single neem
+    SPINNER = "?"  # clique and handle of a spinner (each as single neem)
+
+    # leaf loops
     NEEM = "-"  # default
+    TAG = "#"  # unique 13-glyph identifier for a warp
+    HASH = "w"  # unique 13-glyph identifier for a weft hashed from contents
 
     # meta loops
-    TAG = "#"  # unique 13-glyph identifier for a warp
-    CHECK = "Q"  # tags of tapes this tape responds to
-    HASH = "w"  # unique 13-glyph identifier for a weft
-    AT = "a"  # clique and handle of spinner to address this tape toward
-    HANDLE = "?"  # handle of spinner (single neem)
-    CLIQUE = "5"  # clique of spinner (single neem)
-    BOX = "8"  # set of shibs labeling a tape
-    SHIB = "x"  # key-value pair where key and value are each a single neem
+    CHECK = "Q"  # tags of tapes parent tape responds to
+    AT = "a"  # list of spinners to address parent tape toward
+    BOX = "8"  # set of shibs labeling parent tape
     HEADER = "h"  # holds a single-neem title / header labeling parent loop
     SLUG = "c"  # holds a single-line slug describing parent loop
-    ROOT = "r"  # loop kind and warp tag of root node of parent tape
-
 
 loop_glyphs: Final[set[Petal]] = {kind.value for kind in LoopKind}
 
