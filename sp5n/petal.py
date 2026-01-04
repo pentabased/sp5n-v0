@@ -1,7 +1,10 @@
 """
 defines utf-8 glyphs for the 32 petals of pentabased
 
+also provides a petal representation for a 64 bit word of memory as a
+tuple of 13 petals with the high bit of the first petal restricted to 0
 ```
+
 -*234?a8c6efGh5jk7mN0pQr$tµvwxy#
 00000000000000001111111111111111
 0123456789abcdef0123456789abcdef

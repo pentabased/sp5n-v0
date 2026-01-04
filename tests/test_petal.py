@@ -41,14 +41,25 @@ def test_word_from_large_int():
     assert word.as_int == large_int
     # the signed 64 bit integer representation of 2**63-1 is 0x7FFFFFFFFFFFFFFF
     #
-    # when expanded to 65 bits this is 13 groups of 5 bits, with
-    # the top two bits being 0 and the next 63 bits are all 1s.
-    # The groups of 5 bits are:
-    # 00111, 11111, 11111, 11111, 11111, 11111, 11111,
-    #        11111, 11111, 11111, 11111, 11111, 11111
-    # 7, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31
-    # '8', '#', '#', '#', '#', '#', '#', '#', '#', '#', '#', '#', '#'
-    expected_petals: HPetal = ("8",) + ("#",) * 12  # type: ignore
+    # when expanded to 65 bits this is 13 groups of 5 bits,
+    # with the top two bits being 0 and the next 63 bits are all 1s
+    #
+    # the groups of 5 bits are:
+    expected_petals: HPetal = (
+        "8",  #  7 - 0b00111
+        "#",  # 31 - 0b11111
+        "#",  # 31 - 0b11111
+        "#",  # 31 - 0b11111
+        "#",  # 31 - 0b11111
+        "#",  # 31 - 0b11111
+        "#",  # 31 - 0b11111
+        "#",  # 31 - 0b11111
+        "#",  # 31 - 0b11111
+        "#",  # 31 - 0b11111
+        "#",  # 31 - 0b11111
+        "#",  # 31 - 0b11111
+        "#",  # 31 - 0b11111
+    )
     assert word.as_petals == expected_petals
 
 
@@ -63,14 +74,24 @@ def test_word_from_small_int():
     # the signed 64 bit integer representation of -(2**63) is 0x8000000000000000
     #
     # when expanded to 65 bits this is 13 groups of 5 bits, with the top bit
-    # being 0, the second bit being 1 and the next 63 bits are all 0s.
+    # being 0, the second bit being 1 and the next 63 bits are all 0s
     #
     # the groups of 5 bits are:
-    # 01000, 00000, 00000, 00000, 00000, 00000, 00000,
-    #        00000, 00000, 00000, 00000, 00000, 00000
-    # 8, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
-    # 'c', '-', '-', '-', '-', '-', '-', '-', '-', '-', '-', '-', '-'
-    expected_petals: HPetal = ("c",) + ("-",) * 12  # type: ignore
+    expected_petals: HPetal = (
+        "c",  # 8 - 0b01000
+        "-",  # 0 - 0b00000
+        "-",  # 0 - 0b00000
+        "-",  # 0 - 0b00000
+        "-",  # 0 - 0b00000
+        "-",  # 0 - 0b00000
+        "-",  # 0 - 0b00000
+        "-",  # 0 - 0b00000
+        "-",  # 0 - 0b00000
+        "-",  # 0 - 0b00000
+        "-",  # 0 - 0b00000
+        "-",  # 0 - 0b00000
+        "-",  # 0 - 0b00000
+    )
     assert word.as_petals == expected_petals
 
 
@@ -88,11 +109,21 @@ def test_word_from_negative_int():
     # being 0 and the next 64 bits are all 1s
     #
     # the groups of 5 bits are:
-    # 01111, 11111, 11111, 11111, 11111, 11111, 11111,
-    #        11111, 11111, 11111, 11111, 11111, 11111
-    # 15, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31
-    # 'j', '#', '#', '#', '#', '#', '#', '#', '#', '#', '#', '#', '#'
-    expected_petals: HPetal = ("j",) + ("#",) * 12  # type: ignore
+    expected_petals: HPetal = (
+        "j",  # 15 - 0b01111
+        "#",  # 31 - 0b11111
+        "#",  # 31 - 0b11111
+        "#",  # 31 - 0b11111
+        "#",  # 31 - 0b11111
+        "#",  # 31 - 0b11111
+        "#",  # 31 - 0b11111
+        "#",  # 31 - 0b11111
+        "#",  # 31 - 0b11111
+        "#",  # 31 - 0b11111
+        "#",  # 31 - 0b11111
+        "#",  # 31 - 0b11111
+        "#",  # 31 - 0b11111
+    )
     assert word.as_petals == expected_petals
 
 
