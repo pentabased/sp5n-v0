@@ -31,19 +31,40 @@ class Hash:
 
 
 class WarpKind(StrEnum):
-    """kinds of warp"""
+    """
+    kinds of warp
+
+    - each warp can occupy a panel in a frame
+    - contents of warp are defined by a pick linking each warp to a weft
+    """
 
     TAPE = "t"
     OPUS = "0"
     CANTO = "k"
     FIT = "f"
     VERSE = "v"
+    META = "m"
     LINE = "7"
     CHECK = "Q"
     AT = "a"
-    BOX = "8"
-    HEADER = "h"
-    SLUG = "c"
+    DEX = "6"
+    BANNER = "8"
+
+
+class TakeKind(StrEnum):
+    """
+    kinds of take loop
+
+    - these loops represent a document or fragment on their own
+    - each links a meta loop that potentially provides additional
+      metadata about the warp
+    """
+
+    TAPE = "t"
+    OPUS = "0"
+    CANTO = "k"
+    FIT = "f"
+    VERSE = "v"
 
 
 class WeftKind(StrEnum):
@@ -56,15 +77,38 @@ class WeftKind(StrEnum):
     OPUS = "0"
     CANTO = "k"
     FIT = "f"
+    META = "m"
 
     # leaf wefts hold petal content directly
-    VERSE = "v"
-    LINE = "7"
-    CHECK = "Q"
-    AT = "a"
-    BOX = "8"
-    HEADER = "h"
-    SLUG = "c"
+    VERSE = "v"  # holds lines
+    LINE = "7"  # holds neems
+    CHECK = "Q"  # holds tags of checked tapes
+    AT = "a"  # holds spinners
+    DEX = "6"  # holds shibs
+    BANNER = "8"  # holds a single header
+
+
+class MetaKind(StrEnum):
+    """
+    kinds of meta loops that can be attached to a warp
+    """
+
+    CHECK = "Q"  # holds tags of checked tapes
+    AT = "a"  # holds spinners
+    DEX = "6"  # holds shibs
+    BANNER = "8"  # holds a single header
+
+
+@dataclass
+class Meta:
+    """
+    holds meta tags characterizing a take warp
+    """
+
+    check: Tag | None = None
+    at: Tag | None = None
+    dex: Tag | None = None
+    banner: Tag | None = None
 
 
 @dataclass
@@ -75,16 +119,15 @@ class Warp:
     * each warp has a kind specified by a warp kind enum
     * each warp has a collection of tags to meta loops indexed by
       the petal glyph for that loop including:
-        - box: `8` warp tag of box of key-value shib tags
+        - dex: `6` warp tag of box of key-value shib tags
         - check: `Q` warp tag of check of tags of checked tapes
         - at: `a` warp tag of a list of spinners tape is addressed to
-        - header: `h` warp tag of header
-        - slug: `c` warp tag of slug
+        - banner: `8` warp tag of a banner with a single header
     """
 
     tag: Tag
     kind: WarpKind
-    meta: dict[Petal, Tag]
+    meta: Tag | None
 
 
 @dataclass
@@ -109,7 +152,15 @@ class Spinner:
     handle: Neem
 
 
-LeafLoop = TypeVar("LeafLoop", bound=Tag | Neem | Line | Shib | Spinner)
+@dataclass
+class Banner:
+    header: Neem | None
+    slug: Line | None
+
+
+LeafLoop = TypeVar(
+    "LeafLoop", bound=Tag | Neem | Line | Shib | Spinner | Banner
+)
 
 
 @dataclass
@@ -121,8 +172,7 @@ class Weft:
 
 @dataclass
 class Verse:
-    header: Neem | None
-    slug: Line | None
+    banner: Banner | None
     Lines: list[Line]
 
 
@@ -147,7 +197,7 @@ class Opus:
     cantos: list[Canto]
 
 
-type RootLoop = Opus | Canto | Fit | Verse | Line
+type RootLoop = Opus | Canto | Fit | Verse | Banner | Line
 
 
 @dataclass
@@ -157,6 +207,34 @@ class Tape:
     check: list[Tag]
     at: list[Spinner]
     root: RootLoop
+
+
+class FrameRow(StrEnum):
+    STREAM = "stream"
+    TAPE = "tape"
+    STACK = "stack"
+    SPOOL = "spool"
+
+
+@dataclass
+class Pane:
+    """
+    displays a single take within a frame
+    """
+
+
+@dataclass
+class Frame:
+    """
+    data structure presenting current state of loom
+    """
+
+
+@dataclass
+class Batten:
+    """
+    updates a pane after a pick operation
+    """
 
 
 class Loom:
