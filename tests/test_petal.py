@@ -4,19 +4,19 @@ unit tests for the petal module
 
 import pytest
 
-from sp5n.petal import HPetal, Word
+from sp5n.petal import Bloom, Word
 
 
-def test_word_from_hpetal():
+def test_word_from_bloom():
     """
-    Tests that a Word object can be created from an HPetal tuple
+    Tests that a Word object can be created from an Bloom sequence
     and that the integer and petal representations are correct.
     """
-    hpetal_input: HPetal = ("-",) * 11 + ("*", "2")  # type: ignore
-    word = Word(hpetal_input)
+    bloom_input: Bloom = Bloom(("-",) * 11 + ("*", "2"))
+    word = Word(bloom_input)
     expected_int = (1 << 5) | 2
     assert word.as_int == expected_int
-    assert word.as_petals == hpetal_input
+    assert word.as_bloom == bloom_input
 
 
 def test_word_from_int():
@@ -26,8 +26,8 @@ def test_word_from_int():
     """
     int_input = 12345
     word = Word(int_input)
-    expected_hpetal: HPetal = ("-",) * 10 + ("G", "*", "t")  # type: ignore
-    assert word.as_petals == expected_hpetal
+    expected_bloom: Bloom = Bloom(("-",) * 10 + ("G", "*", "t"))
+    assert word.as_bloom == expected_bloom
     assert word.as_int == int_input
 
 
@@ -45,22 +45,24 @@ def test_word_from_large_int():
     # with the top two bits being 0 and the next 63 bits are all 1s
     #
     # the groups of 5 bits are:
-    expected_petals: HPetal = (
-        "8",  #  7 - 0b00111
-        "#",  # 31 - 0b11111
-        "#",  # 31 - 0b11111
-        "#",  # 31 - 0b11111
-        "#",  # 31 - 0b11111
-        "#",  # 31 - 0b11111
-        "#",  # 31 - 0b11111
-        "#",  # 31 - 0b11111
-        "#",  # 31 - 0b11111
-        "#",  # 31 - 0b11111
-        "#",  # 31 - 0b11111
-        "#",  # 31 - 0b11111
-        "#",  # 31 - 0b11111
+    expected_bloom: Bloom = Bloom(
+        (
+            "8",  #  7 - 0b00111
+            "#",  # 31 - 0b11111
+            "#",  # 31 - 0b11111
+            "#",  # 31 - 0b11111
+            "#",  # 31 - 0b11111
+            "#",  # 31 - 0b11111
+            "#",  # 31 - 0b11111
+            "#",  # 31 - 0b11111
+            "#",  # 31 - 0b11111
+            "#",  # 31 - 0b11111
+            "#",  # 31 - 0b11111
+            "#",  # 31 - 0b11111
+            "#",  # 31 - 0b11111
+        )
     )
-    assert word.as_petals == expected_petals
+    assert word.as_bloom == expected_bloom
 
 
 def test_word_from_small_int():
@@ -77,22 +79,24 @@ def test_word_from_small_int():
     # being 0, the second bit being 1 and the next 63 bits are all 0s
     #
     # the groups of 5 bits are:
-    expected_petals: HPetal = (
-        "c",  # 8 - 0b01000
-        "-",  # 0 - 0b00000
-        "-",  # 0 - 0b00000
-        "-",  # 0 - 0b00000
-        "-",  # 0 - 0b00000
-        "-",  # 0 - 0b00000
-        "-",  # 0 - 0b00000
-        "-",  # 0 - 0b00000
-        "-",  # 0 - 0b00000
-        "-",  # 0 - 0b00000
-        "-",  # 0 - 0b00000
-        "-",  # 0 - 0b00000
-        "-",  # 0 - 0b00000
+    expected_bloom: Bloom = Bloom(
+        (
+            "c",  # 8 - 0b01000
+            "-",  # 0 - 0b00000
+            "-",  # 0 - 0b00000
+            "-",  # 0 - 0b00000
+            "-",  # 0 - 0b00000
+            "-",  # 0 - 0b00000
+            "-",  # 0 - 0b00000
+            "-",  # 0 - 0b00000
+            "-",  # 0 - 0b00000
+            "-",  # 0 - 0b00000
+            "-",  # 0 - 0b00000
+            "-",  # 0 - 0b00000
+            "-",  # 0 - 0b00000
+        )
     )
-    assert word.as_petals == expected_petals
+    assert word.as_bloom == expected_bloom
 
 
 def test_word_from_negative_int():
@@ -109,22 +113,24 @@ def test_word_from_negative_int():
     # being 0 and the next 64 bits are all 1s
     #
     # the groups of 5 bits are:
-    expected_petals: HPetal = (
-        "j",  # 15 - 0b01111
-        "#",  # 31 - 0b11111
-        "#",  # 31 - 0b11111
-        "#",  # 31 - 0b11111
-        "#",  # 31 - 0b11111
-        "#",  # 31 - 0b11111
-        "#",  # 31 - 0b11111
-        "#",  # 31 - 0b11111
-        "#",  # 31 - 0b11111
-        "#",  # 31 - 0b11111
-        "#",  # 31 - 0b11111
-        "#",  # 31 - 0b11111
-        "#",  # 31 - 0b11111
+    expected_petals: Bloom = Bloom(
+        (
+            "j",  # 15 - 0b01111
+            "#",  # 31 - 0b11111
+            "#",  # 31 - 0b11111
+            "#",  # 31 - 0b11111
+            "#",  # 31 - 0b11111
+            "#",  # 31 - 0b11111
+            "#",  # 31 - 0b11111
+            "#",  # 31 - 0b11111
+            "#",  # 31 - 0b11111
+            "#",  # 31 - 0b11111
+            "#",  # 31 - 0b11111
+            "#",  # 31 - 0b11111
+            "#",  # 31 - 0b11111
+        )
     )
-    assert word.as_petals == expected_petals
+    assert word.as_bloom == expected_petals
 
 
 def test_word_invalid_int():
@@ -138,13 +144,13 @@ def test_word_invalid_int():
         Word(2**63)
 
 
-def test_word_invalid_hpetal():
+def test_word_invalid_bloom():
     """
     Tests that a ValueError is raised if the first petal of an HPetal
     has its high bit set.
     """
-    invalid_hpetal: HPetal = ("k",) + ("-",) * 12  # type: ignore
+    invalid_bloom: Bloom = Bloom(("k",) + ("-",) * 12)
     with pytest.raises(
-        ValueError, match="high bit of the first petal must be zero"
+        ValueError, match="cant create word from a bloom with more than 64 bits"
     ):
-        Word(invalid_hpetal)
+        Word(invalid_bloom)

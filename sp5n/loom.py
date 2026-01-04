@@ -6,28 +6,10 @@ each tape is composed of warps and wefts that refer to skein input
 
 from dataclasses import dataclass
 from enum import StrEnum
-from typing import TypeVar
+from typing import Self, TypeVar
 
-from sp5n.petal import Petal
-
-
-class Tag:
-    """
-    13-glyph / 64 bit monotonically increasing tag identifying a warp
-
-    - bits 0-34: seconds since the epoch
-    - bits 35-45: loom index
-    - bits 46-63: counter
-    """
-
-
-class Hash:
-    """
-    13-glyph / 64 bit hash of the contents of a weft
-
-    in case of a collision a thump `2` no-op is appended to the weft before
-    rehashing
-    """
+from sp5n.petal import Bloom, Petal, Word, petal_value
+from sp5n.time import Time
 
 
 class WarpKind(StrEnum):
@@ -49,6 +31,80 @@ class WarpKind(StrEnum):
     AT = "a"
     DEX = "6"
     BANNER = "8"
+
+
+class Tag:
+    """
+    typed warp identifier encoded as a petal word
+
+    the 65 bits of the petal word are structured as follows:
+    * bit [0] always low
+    * bits [1:39] seconds since the epoch
+    * bits [40:44] loom index
+    * bits [45:59] counter
+    * bits [60:64] warp kind
+
+    and the 13 petals of the word are structured as follows:
+    * petals [0:7] timestamp (the high bit of the first petal is always low)
+    * petal [8] loom index to allow parallel processes
+    * petals [9:11] counter incremented for each warp
+    * petal [12] warp kind
+    """
+
+    def __init__(self, word: Word) -> None:
+        self._word: Word = word
+
+    @property
+    def kind(self) -> WarpKind:
+        """
+        return the kind of the warp tag as a WarpKind object
+        """
+        return WarpKind(self._word[12])
+
+    @property
+    def time(self) -> Time:
+        """
+        return the time of the warp tag as a Time object
+        """
+        return Time(self._word.as_int >> 25)
+
+    @property
+    def loom(self) -> Petal:
+        """
+        return the loom index of the warp tag as a Petal object
+        """
+        return self._word[8]
+
+    @classmethod
+    def from_components(
+        cls, kind: WarpKind, time: Time, counter: int, loom: Petal = "-"
+    ) -> Self:
+        """
+        generate a new warp tag from kind, time, counter
+
+        * loom index can optionally be provided for systems with more than
+          one loom process running in parallel
+        """
+        if not 0 <= counter <= 0x7FFF:
+            raise ValueError("counter must be between 0 and 0x7FFF")
+        value: int = time.as_seconds_since_epoch << 25
+        value = value | petal_value[loom] << 20
+        value = value | counter << 5
+        value = value | petal_value[kind.value] << 1
+
+        return cls(Word(value))
+
+
+class Hash:
+    """
+    hash of body of a weft encoded as a 64 bit petal word
+
+    in case of a collision in the weft table a thump `2` no-op should be
+    appended to the beginning of the weft body before rehashing
+    """
+
+    def __init__(self, body: Bloom) -> None:
+        self._word = Word(0)
 
 
 class TakeKind(StrEnum):

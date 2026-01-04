@@ -11,7 +11,8 @@ tuple of 13 petals with the high bit of the first petal restricted to 0
 ```
 """
 
-from typing import Final, Literal
+from collections.abc import Iterator, Sequence
+from typing import Final, Literal, Self
 
 # utf-8 character encoding for each of the 32 glyphs of pentabased
 type Petal = Literal[
@@ -119,25 +120,83 @@ petal_value: Final[dict[Petal, int]] = {
     "#": 0x1F,  # Z
 }
 
-# tuple of 13 (`h` in pentabased) petals describing 65 bits
-# - used to hold a 64 bit standard word
-# - the high bit of the first petal should always be zero to avoid loss
-#   when converting to a 64 bit integer
-type HPetal = tuple[
-    Petal,
-    Petal,
-    Petal,
-    Petal,
-    Petal,
-    Petal,
-    Petal,
-    Petal,
-    Petal,
-    Petal,
-    Petal,
-    Petal,
-    Petal,
-]
+
+class Bloom:
+    """
+    a sequence of petals
+    """
+
+    def __init__(self, petals: Sequence[Petal]):
+        self._petals: tuple[Petal, ...] = tuple(petals)
+
+    def __len__(self) -> int:
+        return len(self._petals)
+
+    def __getitem__(self, index: int) -> Petal:
+        return self._petals[index]
+
+    def __iter__(self) -> Iterator[Petal]:
+        return iter(self._petals)
+
+    def __eq__(self, other: object) -> bool:
+        if not isinstance(other, Bloom):
+            return NotImplemented
+        return self._petals.__eq__(other._petals)
+
+    def __ne__(self, other: object) -> bool:
+        if not isinstance(other, Bloom):
+            return NotImplemented
+        return self._petals.__ne__(other._petals)
+
+    def __lt__(self, other: object) -> bool:
+        if not isinstance(other, Bloom):
+            return NotImplemented
+        return self._petals.__lt__(other._petals)
+
+    def __gt__(self, other: object) -> bool:
+        if not isinstance(other, Bloom):
+            return NotImplemented
+        return self._petals.__gt__(other._petals)
+
+    def __le__(self, other: object) -> bool:
+        if not isinstance(other, Bloom):
+            return NotImplemented
+        return self._petals.__le__(other._petals)
+
+    def __ge__(self, other: object) -> bool:
+        if not isinstance(other, Bloom):
+            return NotImplemented
+        return self._petals.__ge__(other._petals)
+
+    def int_at(self, index: int) -> int:
+        return petal_value[self._petals[index]]
+
+    @property
+    def as_int(self) -> int:
+        """
+        convert a sequence of petals to an integer value
+        """
+        value = 0
+        for petal in self._petals:
+            value = (value << 5) | petal_value[petal]
+        return value
+
+    @classmethod
+    def from_int(cls, value: int, length: int | None = None) -> Self:
+        """
+        create a bloom from an integer value
+
+        * optionally can be padded to given length
+        """
+        if length is None:
+            length = int(value.bit_length() / 5) + 1
+
+        petals = []
+        for i in range(length - 1, -1, -1):
+            order: int = (value >> (i * 5)) & 0x1F
+            petals.append(petal_order[order])
+
+        return cls(petals)
 
 
 class Word:
@@ -149,33 +208,38 @@ class Word:
     * if initializing with an int the value must fit in a 64 bit signed integer
     """
 
-    def __init__(self, value: HPetal | int):
+    def __init__(self, value: Bloom | int):
         if isinstance(value, int):
             if not -(2**63) <= value < 2**63:
                 raise ValueError(
                     f"int value '{value}' wont fit in a 64 bit signed integer"
                 )
             self._value = value
+
+        elif isinstance(value, Bloom):
+            if len(value) > 13:
+                raise ValueError(
+                    "cant create word from a bloom with more than 13 petals"
+                )
+            if len(value) == 13 and value.int_at(0) & 0x10:
+                raise ValueError(
+                    "cant create word from a bloom with more than 64 bits"
+                )
+            self._value = value.as_int
+
         else:
-            if petal_value[value[0]] & 0x10:
-                raise ValueError("high bit of the first petal must be zero")
-            self._value = 0
-            for petal in value:
-                self._value = (self._value << 5) | petal_value[petal]
+            raise TypeError(f"cant create word from type '{type(value)}'")
+
+    def __getitem__(self, key: int) -> Petal:
+        return self.as_bloom[key]
 
     @property
     def as_int(self) -> int:
         return self._value
 
     @property
-    def as_petals(self) -> HPetal:
-        petals = []
-
+    def as_bloom(self) -> Bloom:
         # python bigint gives high 65th bit for negative values
         value: int = self._value & 0xFFFFFFFFFFFFFFFF
 
-        for i in range(12, -1, -1):
-            order: int = (value >> (i * 5)) & 0x1F
-            petals.append(petal_order[order])
-
-        return tuple(petals)
+        return Bloom.from_int(value, 13)
